@@ -1,7 +1,8 @@
 const navigationGroups = [
+  { label: 'Sales', items: [['Orders', '#sales'], ['Customers', '#customers'], ['Reports', '#reports']] },
   {
     label: 'Workspace',
-    items: [['Overview', '#overview']],
+    items: [['Overview', '#overview'], ['Locations', '#locations']],
   },
   {
     label: 'Catalog',
@@ -48,6 +49,7 @@ export default function AppLayout({
   activeRoute = 'overview',
   userName = 'Owner',
   organizationName = 'Commerce workspace',
+  memberships = [], organizationId, onOrganizationChange, onLogout,
 }) {
   return (
     <div className="app-shell">
@@ -84,8 +86,8 @@ export default function AppLayout({
       </aside>
       <div className="page">
         <header className="topbar" id="top">
-          <div><span className="mobile-brand">Commerce OS</span></div>
-          <div className="environment"><span />Catalog, purchasing, inventory &amp; research</div>
+          <div><span className="mobile-brand">Commerce OS</span>{memberships.length>1&&<select aria-label="Active organization" value={organizationId} onChange={e=>onOrganizationChange(e.target.value)}>{memberships.map(m=><option key={m.organization_id} value={m.organization_id}>{m.organization_name}</option>)}</select>}</div>
+          <div className="sales-actions"><span className="environment">Local commerce workspace</span>{onLogout&&<button onClick={onLogout}>Sign out</button>}</div>
         </header>
         <main>{children}</main>
       </div>

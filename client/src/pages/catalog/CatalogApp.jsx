@@ -37,6 +37,8 @@ import ResearchComparisonPage from '../research/ResearchComparisonPage.jsx';
 import ResearchOverviewPage from '../research/ResearchOverviewPage.jsx';
 import ResearchQuickCapturePage from '../research/ResearchQuickCapturePage.jsx';
 import ResearchSettingsPage from '../research/ResearchSettingsPage.jsx';
+import SalesWorkspace from '../sales/SalesWorkspace.jsx';
+import LocationsPage from '../sales/LocationsPage.jsx';
 
 function useHashRoute() {
   const readRoute = () => window.location.hash.slice(1) || 'overview';
@@ -52,6 +54,9 @@ function useHashRoute() {
 }
 
 function LoginPanel({ onAuthenticated }) {
+  const [registering, setRegistering] = useState(false);
+  const [displayName, setDisplayName] = useState('');
+  const [organizationName, setOrganizationName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
@@ -62,7 +67,8 @@ function LoginPanel({ onAuthenticated }) {
     setSubmitting(true);
     setError(null);
     try {
-      await authApi.login({ email, password });
+      if (registering) await authApi.register({ email, password, displayName, organizationName });
+      else await authApi.login({ email, password });
       await onAuthenticated();
     } catch (loginError) {
       setError(loginError);
@@ -76,12 +82,14 @@ function LoginPanel({ onAuthenticated }) {
       <form className="login-card" onSubmit={submit}>
         <span className="brand-mark">C</span>
         <p className="eyebrow">Commerce OS</p>
-        <h1>Sign in to your catalog</h1>
-        <p>Use the owner account created through the Task 1 authentication foundation.</p>
-        <label>Email<input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
+        <h1>{registering ? 'Create your workspace' : 'Sign in to Commerce OS'}</h1>
+        <p>{registering ? 'Use at least 12 characters with uppercase, lowercase, and a number.' : 'Manage sourcing, stock, purchasing, and sales.'}</p>
+        {registering && <><label>Your name<input required minLength={2} maxLength={100} value={displayName} onChange={e=>setDisplayName(e.target.value)} /></label><label>Organization<input required minLength={2} maxLength={160} value={organizationName} onChange={e=>setOrganizationName(e.target.value)} /></label></>}
+        <label>{registering ? 'Email' : 'Email or username'}<input type={registering ? 'email' : 'text'} autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>
         <label>Password<input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>
         {error && <div className="form-error" role="alert">{error.message}</div>}
-        <button className="primary-button" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
+        <button className="primary-button" disabled={submitting}>{submitting ? 'Opening workspace…' : registering ? 'Create workspace' : 'Sign in'}</button>
+        <button type="button" disabled={submitting} onClick={()=>{setRegistering(v=>!v);setError(null);}}>{registering ? 'Use an existing account' : 'Create a new workspace'}</button>
       </form>
     </div>
   );
@@ -98,10 +106,11 @@ function CatalogOverview() {
   return (
     <>
       <section className="welcome-panel catalog-welcome">
-        <p className="eyebrow">Task 2 · Product catalog</p>
-        <h1>Build a catalog that stays useful as the business grows.</h1>
-        <p className="lead">Products describe what you sell. Variants describe each version. SKUs identify the units future inventory workflows will track.</p>
+        <p className="eyebrow">Commerce OS</p>
+        <h1>From product research to your next sale.</h1>
+        <p className="lead">Research products, purchase stock, fulfill orders, and track customer payments in one workspace.</p>
         <a className="hero-button" href="#products/new">Create a product</a>
+        <div className="sales-actions"><a href="#locations">Set up locations</a><a href="#research">Research products</a><a href="#inventory">View stock</a><a href="#sales">Manage sales</a><a href="#reports">Sales reports</a></div>
       </section>
       <section>
         <div className="section-heading">
@@ -126,6 +135,7 @@ export default function CatalogApp() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
+  const [activeOrganization, setActiveOrganization] = useState('');
 
   const loadSession = useCallback(async () => {
     try {
@@ -167,13 +177,16 @@ export default function CatalogApp() {
   if (!session && authError?.status === 401) return <LoginPanel onAuthenticated={loadSession} />;
   if (!session) return <div className="login-shell"><div className="login-card form-error">{authError?.message}</div></div>;
 
-  const membership = session.memberships[0];
+  const membership = session.memberships.find(m=>m.organization_id===activeOrganization) || session.memberships[0];
   if (!membership) {
     return <div className="login-shell"><div className="login-card">This user has no active organization membership.</div></div>;
   }
 
   const organizationId = membership.organization_id;
   let page = <CatalogOverview />;
+
+  if (route === 'sales' || route.startsWith('sales/') || route === 'customers' || route === 'reports') page = <SalesWorkspace key={route + organizationId} organizationId={organizationId} route={route} />;
+  if (route === 'locations') page = <LocationsPage key={organizationId} organizationId={organizationId} />;
 
   if (route === 'products') page = <ProductsPage organizationId={organizationId} />;
   else if (route === 'products/new') page = <ProductFormPage organizationId={organizationId} />;
@@ -233,6 +246,10 @@ export default function CatalogApp() {
       activeRoute={route}
       userName={session.user.displayName}
       organizationName={membership.organization_name}
+      memberships={session.memberships}
+      organizationId={organizationId}
+      onOrganizationChange={setActiveOrganization}
+      onLogout={async()=>{try{await authApi.logout();await loadSession();}catch(e){setAuthError(e);}}}
     >
       {page}
     </AppLayout>

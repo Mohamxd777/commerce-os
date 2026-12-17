@@ -26,4 +26,4 @@ Inventory services insert immutable movements; they never assign an on-hand numb
 
 ## Deferred domains
 
-Physical serial instances, landed-cost allocation, valuation, sales, returns, marketplace integrations, expenses, settlements, and accounting remain deferred. Their future business rules belong in services and their authoritative history in PostgreSQL.
+Physical serial instances, landed-cost allocation, valuation, marketplace integrations, expenses, settlements, and accounting remain deferred. Sales, partial returns, manual payments/refunds, and operational reports follow the same organization-scoped service and database boundaries; see [sales.md](sales.md).

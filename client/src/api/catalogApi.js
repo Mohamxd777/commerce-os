@@ -78,6 +78,8 @@ export function queryString(parameters) {
 }
 
 export const authApi = {
+  register: (body) => apiRequest('/auth/register', { method: 'POST', body }),
+  logout: () => apiRequest('/auth/logout', { method: 'POST' }),
   me: () => apiRequest('/auth/me'),
   login: (credentials) => apiRequest('/auth/login', { method: 'POST', body: credentials }),
 };

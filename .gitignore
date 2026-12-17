@@ -29,6 +29,7 @@ pnpm-debug.log*
 *.pid.lock
 
 # Local databases, dumps, and generated data
+.local/
 *.sqlite
 *.sqlite3
 *.db

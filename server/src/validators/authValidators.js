@@ -29,7 +29,9 @@ export const registerSchema = requestParts(
 export const loginSchema = requestParts(
   z
     .object({
-      email: z.string().trim().toLowerCase().email(),
+      email: z.string().trim().toLowerCase()
+        .transform(value => value === 'admin' ? 'admin@commerce.local' : value)
+        .pipe(z.string().email()),
       password: z.string().min(1).max(128),
     })
     .strict(),

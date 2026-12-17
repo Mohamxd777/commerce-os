@@ -1,8 +1,10 @@
 # Commerce OS
 
+The local commerce MVP now includes customer sales, stock fulfillment, partial returns, payment and refund records, and operational reports. Start with [the local workflow guide](docs/sales.md). Run `npm run local:setup`, `npm run db:migrate`, and `npm run dev` after installing dependencies.
+
 Commerce OS is a readable, production-oriented foundation for a long-term commerce management system. Task 1 provides secure identity, organizations, permissions, and locations. Task 2 adds an organization-isolated product catalog. Task 3 adds suppliers and purchasing. Task 4 adds an immutable inventory ledger and stock control. Task 5 adds the product research domain, economics, decisions, comparison, and explicit catalog conversion. Task 6 turns that domain into a focused sourcing workspace with Quick Capture and a guided Noon Egypt research workflow.
 
-Sales, accounting, inventory valuation, landed-cost allocation, marketplace integrations, and physical serial-number instances remain intentionally deferred.
+Accounting, inventory valuation, landed-cost allocation, marketplace integrations, and physical serial-number instances remain deferred. Sales, returns, and manual payment records are implemented in the local MVP.
 
 ## Technology
 
