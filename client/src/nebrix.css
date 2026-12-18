@@ -111,6 +111,12 @@ td a { color: #79b8ff; }
 }
 
 /* Carry the portfolio's typography and framed technical language into the app. */
+.preview-notice { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 18px; margin-bottom: 28px; border: 1px solid #29496b; border-radius: 10px; background: #10243b; color: #c7d5ee; font-size: .85rem; line-height: 1.6; }
+.preview-notice strong { color: #79b8ff; }
+.preview-card { display: block; transition: border-color .15s ease; }
+.preview-card:hover { border-color: #58a6ff; }
+.preview-card h3 { display: flex; justify-content: space-between; }
+.preview-footnote { margin-top: 24px; color: var(--muted); line-height: 1.6; }
 :root {
   --ink: #f2f6ff;
   --muted: #9aabc7;
